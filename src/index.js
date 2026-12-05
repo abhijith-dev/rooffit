@@ -19,7 +19,16 @@ app.use(cors({
 
 app.use('/api', require('./routes'));
 
-app.listen(port, async () => {
-  console.log(`Server is running at ${port}`);
-  await connectToMongo();
-});
+const startServer = async () => {
+  try {
+    await connectToMongo();
+    app.listen(port, () => {
+      console.log(`Server is running at ${port}`);
+    });
+  } catch {
+    console.error('Server startup failed because MongoDB could not be connected.');
+    process.exitCode = 1;
+  }
+};
+
+startServer();
